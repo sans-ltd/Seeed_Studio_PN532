@@ -215,41 +215,8 @@ int8_t PN532_HSU::readAckFrame()
 */
 int8_t PN532_HSU::receive(uint8_t *buf, int len, uint16_t timeout)
 {
-    int read_bytes = 0;
-    int ret;
-    unsigned long start_millis;
-
-    while (read_bytes < len)
-    {
-        start_millis = millis();
-        do
-        {
-            ret = get_serial(hsu_serial)->read();
-            if (ret >= 0)
-            {
-                break;
-            }
-        } while ((timeout == 0) || ((millis() - start_millis) < timeout));
-
-        if (ret < 0)
-        {
-            if (read_bytes)
-            {
-                return read_bytes;
-            }
-            else
-            {
-                return PN532_TIMEOUT;
-            }
-            buf[read_bytes] = (uint8_t)ret;
-            DMSG_HEX(ret);
-            read_bytes++;
-        }
-        buf[read_bytes] = (uint8_t)ret;
-        DMSG_HEX(ret);
-        read_bytes++;
-    }
-    return read_bytes;
+    get_serial(hsu_serial)->setTimeout(timeout);
+    return get_serial(hsu_serial)->readBytes(buf, len);
 }
 
 #endif // NFC_INTERFACE_HSU
